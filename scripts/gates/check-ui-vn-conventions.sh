@@ -11,6 +11,9 @@
 #           ten_bien, (ten-lenh). Bỏ chú thích, dòng nhật ký (tracing/log/console/RAISE NOTICE…), thư mục test/docs. lib/loi-may-chu.awk
 #   Luật 4  ô ngày gốc: type="date|datetime-local|month|week|time"; toLocaleDateString()/toLocaleString() không tham số hoặc 'en-…';
 #           chuỗi định dạng kiểu Mỹ MM/DD/YYYY
+#   Luật 17+21 (18/12/2026) CÂU CẤM bảng 21.9 trong chuỗi chữ của giao diện + mã máy chủ — danh sách chung lib/cau-cam.txt
+#           (vui lòng · lỗi chung đứng một mình · thiếu quyền không nêu tên quyền · không hợp lệ không nói cách sửa · tiếng Anh…).
+#           Áp mọi kho kể cả HappyLife, TRỪ TERAMI. Bỏ chính tệp danh sách từ cấm của kho (tuCam, cau-cam…).
 # Luật 5 (sửa nhanh trên dòng) KHÔNG đọc được từ mã nguồn ⇒ thành phần chung + câu hỏi Reviewer (UI_VN.md §5).
 #
 # Ngoại lệ có chủ đích:
@@ -43,6 +46,7 @@ if [ -f .ui-vn-ignore ]; then
     gate_note "bỏ qua theo .ui-vn-ignore: $pat — $why"
   done < .ui-vn-ignore
 fi
+files_cau="$files"   # câu cấm luật 21 áp cả HappyLife (anh Châu 16/12/2026) ⇒ giữ danh sách giao diện trước khi CHI_MAY_CHU xoá
 # GATE_UI_VN_CHI_MAY_CHU=1 ⇒ chỉ chạy phần câu lỗi máy chủ, bỏ luật giao diện (anh Châu quyết 27/11/2026, 2a: TERAMI + HappyLife áp riêng
 # phần câu lỗi; các luật UI khác chưa áp cho hai kho này — quyết 25/11/2026).
 [ "${GATE_UI_VN_CHI_MAY_CHU:-0}" = 1 ] && { files=""; gate_note "chế độ chỉ câu lỗi máy chủ (GATE_UI_VN_CHI_MAY_CHU=1) — bỏ luật giao diện"; }
@@ -55,7 +59,7 @@ if [ -n "$sfiles" ] && [ -f .ui-vn-ignore ]; then
     pat="$(printf '%s' "${l%%#*}" | sed -E 's/[[:space:]]+$//')"; [ -n "$pat" ] && [ "$pat" != "$l" ] && sfiles="$(printf '%s\n' "$sfiles" | grep -vE -- "$pat")"
   done < .ui-vn-ignore
 fi
-if [ -z "$files" ] && [ -z "$sfiles" ]; then
+if [ -z "$files" ] && [ -z "$sfiles" ] && [ -z "$files_cau" ]; then
   gate_note "không có tệp giao diện (.tsx .jsx .vue .svelte .astro .html ngoài test/build) hay mã máy chủ"
   gate_finish
 fi
@@ -78,7 +82,8 @@ EOF
 tmp="$(mktemp -d)"; trap 'rm -rf "$GATE_VFILE" "$tmp"' EXIT
 pham_vi="${GATE_UI_VN_PHAM_VI:-}"
 if [ -z "$pham_vi" ] && [ -f .ui-vn-pham-vi ] && gate_repo_mode; then
-  l="$(head -1 .ui-vn-pham-vi | tr -d '')"; pham_vi="$(printf '%s' "${l%%#*}" | tr -d '[:space:]')"
+  l="$(head -1 .ui-vn-pham-vi | tr -d '
+')"; pham_vi="$(printf '%s' "${l%%#*}" | tr -d '[:space:]')"
   case "$l" in *'#'*[![:space:]]*) gate_note ".ui-vn-pham-vi: $l" ;; *) gate_violation ".ui-vn-pham-vi — thiếu '# lý do': $l" ;; esac
 fi
 pham_vi="${pham_vi:-toan-bo}"
@@ -123,6 +128,19 @@ if [ -n "$sfiles" ]; then
       gate_violation "$f:$line — luật 2 — câu người dùng đọc lẫn mã nội bộ '$ma'; viết lời thường, mã để trong nhật ký: $cau"
     done
 fi
+# Luật 17 + 21 — CÂU CẤM (bảng 21.9; anh Châu quyết 16/12/2026, duyệt 18/12/2026). Một danh sách chung lib/cau-cam.txt.
+# Áp mọi dự án kể cả HappyLife, TRỪ TERAMI (anh nêu). Chỉ quét chuỗi chữ + chữ giữa thẻ; "đứng một mình" = cả chuỗi chỉ có câu đó.
+repo_ten="${GITHUB_REPOSITORY:-$(git remote get-url origin 2>/dev/null)}"
+case "$repo_ten" in *[Tt][Ee][Rr][Aa][Mm][Ii]*) gate_note "câu cấm luật 21: bỏ qua TERAMI (anh Châu: mọi dự án trừ TERAMI)" ;;
+  *) printf '%s\n%s\n' "$files_cau" "$sfiles" | grep . | grep -viE '(tu-?cam|cau-?cam|banned|forbidden-?words)[^/]*$' | LC_ALL=C sort -u > "$tmp/cau"  # bỏ chính tệp danh sách từ cấm của kho
+     if [ -s "$tmp/cau" ]; then
+       tr '\n' '\0' < "$tmp/cau" | LC_ALL=C xargs -0 -r awk -f "$UIVN_LIB/cau-cam.awk" "$UIVN_LIB/cau-cam.txt" \
+         | while IFS="$(printf '\t')" read -r f line nhan cau; do
+           if [ -f "$tmp/moi" ] && ! grep -qxF -- "$f:$line" "$tmp/moi"; then echo x >> "$tmp/cu"; continue; fi
+           gate_violation "$f:$line — luật 21 câu cấm — $nhan: \"$cau\""
+         done
+     fi ;;
+esac
 [ -s "$tmp/cu" ] && gate_note "nợ cũ (ngoài dòng thêm/sửa, không chặn): $(wc -l < "$tmp/cu" | tr -d ' ') chỗ"
 # ui-vn-ok: trống lý do ở BẤT KỲ dòng nào ⇒ vi phạm — ngoại lệ phải thành văn.
 tr '\n' '\0' < "$tmp/all" | xargs -0 -r grep -nHE 'ui-vn-ok:[[:space:]]*($|\*/|-->|[}])' 2>/dev/null | while IFS= read -r hit; do

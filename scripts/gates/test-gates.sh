@@ -50,6 +50,13 @@ for s in "$HERE"/check-*.sh; do
 done
 
 # BROKEN: thiếu công cụ ngoài (gitleaks) ⇒ 2. PATH tối thiểu chỉ có công cụ lõi, KHÔNG có gitleaks.
+# ui-vn-conventions · luật 17 + 21 câu cấm (anh Châu duyệt 18/12/2026): bad bắt đủ 11 câu (9 giao diện + 2 máy chủ), good 0 báo nhầm,
+# kho TERAMI bỏ qua (anh: mọi dự án trừ TERAMI).
+cb="$(bash "$HERE/check-ui-vn-conventions.sh" --root "$HERE/fixtures/ui-vn-conventions/bad" 2>&1 | grep -c 'luật 21 câu cấm —')"
+cg="$(bash "$HERE/check-ui-vn-conventions.sh" --root "$HERE/fixtures/ui-vn-conventions/good" 2>&1 | grep -c 'luật 21 câu cấm —')"
+ct="$(GITHUB_REPOSITORY=HappyLife-Platform/TERAMI bash "$HERE/check-ui-vn-conventions.sh" --root "$HERE/fixtures/ui-vn-conventions/bad" 2>&1 | grep -c 'luật 21 câu cấm —')"
+if [ "$cb" = 11 ] && [ "$cg" = 0 ] && [ "$ct" = 0 ]; then printf 'v %-24s luật 21 câu cấm: bad 11/11, good 0 báo nhầm, TERAMI bỏ qua\n' ui-vn-conventions
+else printf 'x %-24s luật 21 câu cấm: bad %s (cần 11), good %s (cần 0), TERAMI %s (cần 0)\n' ui-vn-conventions "$cb" "$cg" "$ct"; fail=1; fi
 # ui-vn-conventions · luật 2 phía máy chủ (anh Châu quyết 27/11/2026): bad PHẢI bắt đủ 4 câu lộ mã ở server/, good KHÔNG báo câu nào.
 cases=$((cases + 1))
 nb="$(bash "$HERE/check-ui-vn-conventions.sh" --root "$HERE/fixtures/ui-vn-conventions/bad" 2>&1 | grep -c 'server/.*mã nội bộ')"

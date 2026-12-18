@@ -1,0 +1,15 @@
+# CÂU CẤM — UI_VN luật 17 + 21 (bảng 21.9). MỘT danh sách chung cho mọi kho; sửa ở đây, mọi kho nhận ngay (gate-chain @main).
+# anh Châu quyết luật 21 ngày 16/12/2026, duyệt bản viết lại 18/12/2026 (chat "duyệt, a"). Luna dựng 18/12/2026.
+# Mỗi dòng: <phạm vi>|<nhãn — thay bằng gì>|<biểu thức grep -E, không phân biệt hoa thường>
+#   phạm vi: ca = giao diện + câu lỗi máy chủ · ui = chỉ tệp giao diện
+#   Biểu thức áp lên CHUỖI CHỮ (giữa ' " `) hoặc chữ giữa thẻ >…<. "Đứng một mình" = cả chuỗi chỉ có câu đó (^…$ của chuỗi).
+ca|"vui lòng" — việc bắt buộc nghe như tuỳ chọn; dùng động từ ra lệnh: "Nhập…", "Chọn…"|vui lòng
+ca|"lỗi không xác định" — nói việc gì không làm được + dữ liệu còn/mất + làm gì tiếp (luật 21 loại system)|lỗi không xác định
+ca|câu lỗi chung đứng một mình — nói việc gì, vì sao, làm gì tiếp (luật 21)|^[[:space:]]*(đã xảy ra lỗi|có lỗi xảy ra|đã có lỗi xảy ra|lỗi hệ thống|thao tác thất bại|thao tác không thành công)[[:space:]]*[.!]?[[:space:]]*$
+ca|thiếu quyền mà không nêu tên quyền — nêu tên quyền bằng lời + vai đang có + vai có quyền + ai cấp (21.4)|^[[:space:]]*(bạn )?(không có quyền|không đủ quyền|chưa có quyền)( (truy cập|thực hiện)( (thao tác|chức năng) này)?)?[[:space:]]*[.!]?[[:space:]]*$
+ca|"không hợp lệ"/"sai định dạng" không nói đúng phải thế nào — "Nhập ngày dạng 31/12/2026" (luật 17)|^[^.]*(không hợp lệ|sai định dạng)[[:space:]]*[.!]?[[:space:]]*$
+ca|"trường này là bắt buộc" — nói ô nào: "Nhập tên khách" (luật 17)|trường này (là )?bắt buộc
+ca|"liên hệ quản trị viên" đứng một mình — nói xin cái gì: "Nhờ quản trị viên cấp quyền …" (21.9)|^[[:space:]]*(hãy )?liên hệ (với )?(quản trị viên|admin|bộ phận kỹ thuật)[[:space:]]*[.!]?[[:space:]]*$
+ca|"thử lại sau" đứng một mình — nói đã lưu chưa, tự gửi lại lúc nào (21.9)|^[[:space:]]*(hãy )?thử lại sau[[:space:]]*[.!]?[[:space:]]*$
+ca|đùa/quát trong lời báo — câu bình thường (21.9)|^[[:space:]]*(oops|úi|rất tiếc)[[:space:]]*!
+ui|lời máy tiếng Anh hiện cho người dùng — câu tiếng Việt theo sổ lỗi (21.9)|^[[:space:]]*(something went wrong|unknown error|internal server error|access denied|forbidden|unauthorized|bad request|an error occurred|request failed)[[:space:]]*[.!]?[[:space:]]*$
